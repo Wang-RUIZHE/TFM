@@ -1,0 +1,60 @@
+终端 1：启动 Gazebo 仿真
+source /opt/ros/jazzy/setup.bash
+
+source ~/ros2_ws/install/setup.bash
+
+ros2 launch roomba_gazebo sim.launch.py world:=~/Desktop/matlab_scenario5_native.sdf rviz:=false
+终端 2：设置机器人起点
+gz model --list
+gz service -s /world/matlab_scenario5/set_pose \
+  --reqtype gz.msgs.Pose \
+  --reptype gz.msgs.Boolean \
+  --timeout 3000 \
+  --req 'name: "roomba", position: {x: 0.75, y: 0.75, z: 0.15}, orientation: {w: 1.0}'
+  检查实际位置
+  gz model -m roomba -p
+  确认 X、Y 接近 0.75，朝向接近零。
+  终端 3：建立 ROS2 坐标变换
+  source /opt/ros/jazzy/setup.bash
+
+ros2 run tf2_ros static_transform_publisher \
+  --x 0.75 \
+  --y 0.75 \
+  --z 0.0 \
+  --roll 0.0 \
+  --pitch 0.0 \
+  --yaw 0.0 \
+  --frame-id world \
+  --child-frame-id odom
+  终端 4：打开 Voronoi 路径可视化
+  cd ~/Desktop/voronoi_ros2_ready
+
+python3 visualize_voronoi.py
+地图可视化
+cd ~/Desktop/voronoi_ros2_ready
+
+python3 visualize_map.py
+RViz2 抽象路径规划视图启动记录
+cd ~/Desktop/voronoi_ros2_ready
+source /opt/ros/jazzy/setup.bash
+python3 visualize_map.py
+cd ~/Desktop/voronoi_ros2_ready
+ls *visual*.py
+source /opt/ros/jazzy/setup.bash
+rviz2
+终端 5：检查 ROS2 通信
+source /opt/ros/jazzy/setup.bash
+
+source ~/ros2_ws/install/setup.bash
+ros2 topic list -t | grep -E 'cmd_vel|odom'
+/diff_drive_controller/cmd_vel [geometry_msgs/msg/TwistStamped]
+/diff_drive_controller/odom [nav_msgs/msg/Odometry]
+ros2 run tf2_ros tf2_echo world base_footprint
+终端 6：启动 Dijkstra 路径跟踪
+source /opt/ros/jazzy/setup.bash
+
+source ~/ros2_ws/install/setup.bash
+
+cd ~/Desktop/voronoi_ros2_ready
+
+python3 dijkstra_path_follower.py
